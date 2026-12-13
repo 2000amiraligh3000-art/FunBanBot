@@ -19,7 +19,7 @@ def run_health_server():
     print(f"✅ Health check server running on port {port}")
     server.serve_forever()
 
-bot = Bot(BOT_TOKEN)
+bot = Bot(BOT_TOKEN, timeout=60)
 
 @bot.on_command("start")
 async def start(bot, event):
