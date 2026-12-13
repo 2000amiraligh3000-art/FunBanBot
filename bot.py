@@ -1,8 +1,23 @@
-from maxrubika import Bot
+import os
+import threading
 import random
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from maxrubika import Bot
 
-# ⚠️ توکن جدید خودت رو اینجا بذار
+
 BOT_TOKEN = "DCAGGH0AIAJTICJPYLIXZPFIYXXYHQNHWNIIVLCUSESTCMHDPQDOGFJGMSYNDYRT"
+
+class HealthCheckHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Bot is alive!")
+
+def run_health_server():
+    port = int(os.environ.get("PORT", 10000))
+    server = HTTPServer(("0.0.0.0", port), HealthCheckHandler)
+    print(f"✅ Health check server running on port {port}")
+    server.serve_forever()
 
 bot = Bot(BOT_TOKEN)
 
@@ -23,5 +38,7 @@ async def fal(bot, event):
     fales = ["ای دل غافل! امروز روز شانس توست. 🍀", "صبر پیشه کن، خبرهای خوب در راه است. ⏳", "لبخند بزن، گره‌های کارت باز می‌شود. 😊"]
     await event.reply(f"📜 فال: {random.choice(fales)}")
 
-print("بات در حال اتصال...")
-bot.run()
+if __name__ == "__main__":
+    threading.Thread(target=run_health_server, daemon=True).start()
+    print("بات در حال اتصال...")
+    bot.run()
